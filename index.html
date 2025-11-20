@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+		<title>ESP-NOW in Rust</title>
+
+		<!-- Reveal.js Core -->
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reset.min.css">
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reveal.min.css">
+		<!-- Using the standard "Black" theme as a base, overriding below -->
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/theme/black.min.css">
+
+		<!-- Syntax Highlighting (Dracula theme for better contrast) -->
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/plugin/highlight/zenburn.min.css">
+
+		<style>
+            /* --- CUSTOM THEME OVERRIDES --- */
+            
+            /* Background Gradient */
+            body {
+                background: radial-gradient(circle at center, #2b2b2b 0%, #101010 100%);
+            }
+            
+            .reveal {
+                color: #e0e0e0;
+                font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            }
+
+            /* Headers */
+            .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+                color: #ffffff;
+                text-transform: none;
+                font-weight: 600;
+                letter-spacing: 0.02em;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            }
+            
+            /* Accent Colors */
+            .accent { color: #00E0FF; } /* Cyan */
+            .warn { color: #FF5F5F; }   /* Soft Red */
+            .good { color: #4CAF50; }   /* Green */
+            .rust { color: #dea584; }   /* Rust color */
+
+            /* Logo Container (Strict adherence to guidelines - needs white background) */
+            .logo-strip {
+                background: white;
+                padding: 15px 40px;
+                border-radius: 8px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 50px;
+                margin-bottom: 40px !important;
+                box-shadow: 0 0 20px rgba(255,255,255,0.1);
+            }
+            .logo-img {
+                height: 60px;
+                border: none !important;
+                background: none !important;
+                margin: 0 !important;
+            }
+
+            /* Better Lists */
+            .reveal ul {
+                list-style-type: none;
+                margin-left: 0;
+                padding-left: 0;
+            }
+            .reveal ul li {
+                margin-bottom: 20px;
+                padding-left: 30px;
+                position: relative;
+            }
+            .reveal ul li::before {
+                content: "➤";
+                color: #00E0FF;
+                position: absolute;
+                left: 0;
+                font-size: 0.8em;
+                top: 2px;
+            }
+
+            /* Comparison Table Styling */
+            .comparison-table {
+                font-size: 0.6em !important;
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            .comparison-table th {
+                background-color: #333;
+                color: #00E0FF;
+                padding: 15px;
+                text-align: center;
+                border-bottom: 3px solid #555;
+            }
+            .comparison-table td {
+                padding: 12px;
+                border-bottom: 1px solid #444;
+                text-align: center;
+            }
+            .comparison-table tr:hover td {
+                background-color: #2a2a2a;
+            }
+
+            /* Readable Code/Diagram Box */
+            .diagram-box {
+                background-color: #1e1e1e; /* Dark Grey, not black */
+                border: 1px solid #444;
+                color: #dcdcdc;
+                padding: 20px;
+                border-radius: 8px;
+                font-family: 'Courier New', monospace;
+                font-weight: bold;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+                text-align: left;
+                white-space: pre;
+                overflow-x: auto;
+                width: fit-content;
+                margin: 0 auto;
+            }
+
+            /* Links */
+            .reveal a {
+                color: #64B5F6;
+                text-decoration: none;
+                border-bottom: 1px dotted #64B5F6;
+            }
+            .reveal a:hover {
+                color: #9BE7FF;
+                border-bottom: 1px solid #9BE7FF;
+            }
+		</style>
+	</head>
+	<body>
+		<div class="reveal">
+			<div class="slides">
+
+				<!-- SLIDE 1: Title -->
+				<section>
+                    <div class="logo-strip">
+                        <!-- Espressif Logo -->
+                        <img class="logo-img" src="https://www.espressif.com/sites/all/themes/espressif/logo.svg" alt="Espressif">
+                        <!-- Rust Logo -->
+                        <img class="logo-img" src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Rust_programming_language_black_logo.svg" alt="Rust">
+                    </div>
+					<h1>ESP-NOW in Rust</h1>
+                    <h3 class="accent">On ESP32 Microcontrollers</h3>
+                    <hr style="width: 50%; border-color: #555;">
+					<p>
+						<small>FEKT VUT Brno | <span id="current-date"></span></small>
+					</p>
+				</section>
+
+				<!-- SLIDE 2: Why Rust on MCU? -->
+				<section>
+					<h3>Why Rust on ESP32?</h3>
+					<ul>
+						<li><strong>Memory Safety:</strong> No buffer overflows or dangling pointers. Essential for devices running 24/7.</li>
+						<li><strong>Testability:</strong> 
+                            <span class="rust">"Functional" features</span> (Iterators, Enums, Pattern Matching) allow you to separate logic from hardware.
+                            <br><small style="color:#aaa;">Result: Test logic on your PC, flash to MCU with confidence.</small>
+                        </li>
+                        <li><strong>Espressif Ecosystem:</strong>
+                            <br>Official support (<a href="https://github.com/esp-rs">esp-rs</a>) and <span class="accent">esp-hal v1.0.0</span> (Stable API) was recently released.
+                        </li>
+					</ul>
+				</section>
+
+                <!-- SLIDE 3: What is ESP-NOW? -->
+                <section>
+                    <h3>Why ESP-NOW for Automation?</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: left;">
+                        <div>
+                            <h4 class="good">Advantages</h4>
+                            <ul>
+                                <li>Instant Boot & Send (< 10ms)</li>
+                                <li>Extremely Low Power</li>
+                                <li>Long Range (Wi-Fi PHY)</li>
+                                <li>No Router / IP stack overhead</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="warn">Constraints</h4>
+                            <ul>
+                                <li>Small Payload (250 Bytes)</li>
+                                <li>No Direct Internet Connection</li>
+                                <li>Connectionless (Send & Pray/Ack)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 4: Technology Comparison (The Table) -->
+                <section>
+                    <h3>Technology Comparison</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Feature</th>
+                                <th class="accent">ESP-NOW</th>
+                                <th>Zigbee</th>
+                                <th>Wi-Fi Station</th>
+                                <th>Bluetooth LE</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Topology</strong></td>
+                                <td class="accent">Peer-to-Peer</td>
+                                <td>Mesh</td>
+                                <td>Star (Central)</td>
+                                <td>P2P / Mesh</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hardware</strong></td>
+                                <td class="accent">Standard ESP32</td>
+                                <td>Special Radio</td>
+                                <td>Standard ESP32</td>
+                                <td>Standard ESP32</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Range</strong></td>
+                                <td class="accent">High (Hundreds m)</td>
+                                <td>Medium</td>
+                                <td>High</td>
+                                <td>Low</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Battery Life</strong></td>
+                                <td class="accent">Excellent</td>
+                                <td>Excellent</td>
+                                <td class="warn">Poor</td>
+                                <td>Good</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hub?</strong></td>
+                                <td class="accent">Optional (DIY)</td>
+                                <td class="warn">Required</td>
+                                <td class="warn">Router Req.</td>
+                                <td>Phone/Gateway</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <!-- SLIDE 5: Hardware Overview -->
+                <section>
+                    <h3>The Hardware: C3 SuperMini</h3>
+                    <div style="background: #222; padding: 20px; border-radius: 10px; display: inline-block;">
+                        <ul>
+                            <li><strong>Chip:</strong> ESP32-C3 (RISC-V Architecture)</li>
+                            <li><strong>Design:</strong> Minimalist, cheap, widely available (AliExpress/JLCPCB)</li>
+                            <li><strong>Role:</strong> Perfect for battery powered sensors</li>
+                        </ul>
+                    </div>
+                    <p style="margin-top: 30px; font-size: 0.7em;">
+                        Hardware Info: <a href="https://github.com/sidharthmohannair/Tutorial-ESP32-C3-Super-Mini">sidharthmohannair/Tutorial-ESP32-C3-Super-Mini</a><br>
+                        My Rust Examples: <a href="https://github.com/Hahihula/esp32-c3-super-mini-rust">github.com/Hahihula/esp32-c3-super-mini-rust</a>
+                        <br><em class="warn">(*Examples require update to esp-hal 1.0)</em>
+                    </p>
+                </section>
+
+                <!-- SLIDE 6: The Problem & Solution -->
+                <section>
+                    <h3>The Connectivity Gap</h3>
+                    <p>
+                        Smart devices on ESP-NOW are "invisible" to your PC. 
+                        <br>They don't have IP addresses. They don't show up on your Router.
+                    </p>
+                    <div class="fragment fade-up">
+                        <hr>
+                        <h3 class="accent">Solution: The USB Gateway</h3>
+                        <ul>
+                            <li>A dedicated ESP32-C3 plugged into USB.</li>
+                            <li>Listens on ESP-NOW Channel 11.</li>
+                            <li>Bridges packets to Serial Terminal (UART).</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- SLIDE 7: Architecture Diagram -->
+                <section>
+                    <h3>System Architecture</h3>
+                    <div class="diagram-box">
+[ Temp Sensor ]  )))  ESP-NOW  (((
+      |
+[ Light Switch]  )))  ESP-NOW  (((  -->  [ GATEWAY C3 ]
+      |                                        |
+[ Motion Det. ]  )))  ESP-NOW  (((             | USB / UART
+                                               v
+                                       [ Raspberry Pi / PC ]
+                                       (Interactive Terminal)
+                    </div>
+                    <p style="font-size: 0.8em; margin-top: 20px;">
+                        Use the gateway for debugging or as a Home Assistant bridge.
+                        <br>
+                        <a href="https://github.com/Hahihula/esp32-c3-supermini-esp-now-gateway">repo: esp32-c3-supermini-esp-now-gateway</a>
+                    </p>
+                </section>
+
+                <!-- SLIDE 8: Live Demo -->
+                <section data-background-gradient="radial-gradient(#2c3e50, #000000)">
+                    <h2 style="color: #00E0FF; border: 2px solid #00E0FF; display:inline-block; padding: 20px;">LIVE DEMO</h2>
+                    <p>Connecting to Gateway terminal...</p>
+                    <small>Checking for broadcasts on Channel 11</small>
+                </section>
+
+                <!-- SLIDE 9: Future & Resources -->
+                <section>
+                    <h3>Resources & Future</h3>
+                    <ul>
+                        <li><strong>Home Automation Framework:</strong> <br>Work in progress at <a href="https://github.com/Hahihula/now-home">github.com/Hahihula/now-home</a></li>
+                        <li><strong>Gateway Tool:</strong> <br><a href="https://github.com/Hahihula/esp32-c3-supermini-esp-now-gateway">Hahihula/esp32-c3-supermini-esp-now-gateway</a></li>
+                    </ul>
+                    <br>
+                    <div style="background: #333; padding: 15px; font-size: 0.8em; border-radius: 5px;">
+                        Note: The code presented works on any ESP32, but was validated on the C3 SuperMini.
+                    </div>
+                </section>
+
+                <!-- SLIDE 10: Q&A -->
+                <section>
+                    <h1>Q & A</h1>
+                    <p class="accent">Thank you!</p>
+                    <div class="logo-strip" style="transform: scale(0.8);">
+                        <img class="logo-img" src="https://www.espressif.com/sites/all/themes/espressif/logo.svg" alt="Espressif">
+                        <img class="logo-img" src="https://upload.wikimedia.org/wikipedia/commons/d/d5/Rust_programming_language_black_logo.svg" alt="Rust">
+                    </div>
+                </section>
+
+			</div>
+		</div>
+
+		<!-- Reveal.js Scripts -->
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/reveal.min.js"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.0/plugin/highlight/highlight.min.js"></script>
+		<script>
+            // Update Date
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString();
+
+			Reveal.initialize({
+				hash: true,
+                center: true, // Vertically center content
+                width: 1200,  // Wider layout
+                height: 900,  // Taller layout
+                margin: 0.1,  // Less empty margin around the slide
+                minScale: 0.2,
+                maxScale: 2.0,
+				plugins: [ RevealHighlight ]
+			});
+		</script>
+	</body>
+</html>
