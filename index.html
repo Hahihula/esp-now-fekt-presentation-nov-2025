@@ -160,7 +160,7 @@
 					<ul>
 						<li><strong>Memory Safety:</strong> No buffer overflows or dangling pointers. Essential for devices running 24/7.</li>
 						<li><strong>Testability:</strong> 
-                            <span class="rust">"Functional" features</span> (Iterators, Enums, Pattern Matching) allow you to separate logic from hardware.
+                            <span class="rust">Functional features</span> (Iterators, Enums, Pattern Matching) allow you to separate logic from hardware.
                             <br><small style="color:#aaa;">Result: Test logic on your PC, flash to MCU with confidence.</small>
                         </li>
                         <li><strong>Espressif Ecosystem:</strong>
@@ -169,14 +169,42 @@
 					</ul>
 				</section>
 
-                <!-- SLIDE 3: What is ESP-NOW? -->
+                <!-- SLIDE 3: Embassy Introduction (NEW SLIDE) -->
+                <section>
+                    <h3>The Foundation: Embassy</h3>
+                    <p>This project relies heavily on <span class="accent">Embassy</span> — the Async Embedded Runtime.</p>
+                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center; margin-top: 30px;">
+                        <div style="text-align: left;">
+                            <ul>
+                                <li><strong>Async/Await on Hardware:</strong> Write concurrent code like it's JavaScript or Go, but on bare metal.</li>
+                                <li><strong>No RTOS Required:</strong> No FreeRTOS complexity. The executor manages tasks cooperatively.</li>
+                                <li><strong>Efficiency:</strong> Handles Wi-Fi, Timers, and GPIO simultaneously with zero-cost abstractions.</li>
+                            </ul>
+                        </div>
+                        <div class="diagram-box" style="font-size: 0.5em; padding: 15px;">
+// Embassy makes async easy
+#[embassy_executor::task]
+async fn connection_task(mut controller: WifiController) {
+    loop {
+        match controller.connect().await {
+            Ok(_) => info!("Wifi connected!"),
+            Err(e) => warn!("Failed to connect: {:?}", e),
+        }
+        Timer::after(Duration::from_secs(5)).await;
+    }
+}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SLIDE 4: What is ESP-NOW? -->
                 <section>
                     <h3>Why ESP-NOW for Automation?</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: left;">
                         <div>
                             <h4 class="good">Advantages</h4>
                             <ul>
-                                <li>Instant Boot & Send (< 10ms)</li>
+                                <li>Instant Boot & Send (< 100ms)</li>
                                 <li>Extremely Low Power</li>
                                 <li>Long Range (Wi-Fi PHY)</li>
                                 <li>No Router / IP stack overhead</li>
@@ -193,7 +221,7 @@
                     </div>
                 </section>
 
-                <!-- SLIDE 4: Technology Comparison (The Table) -->
+                <!-- SLIDE 5: Technology Comparison -->
                 <section>
                     <h3>Technology Comparison</h3>
                     <table class="comparison-table">
@@ -246,7 +274,7 @@
                     </table>
                 </section>
 
-                <!-- SLIDE 5: Hardware Overview -->
+                <!-- SLIDE 6: Hardware Overview -->
                 <section>
                     <h3>The Hardware: C3 SuperMini</h3>
                     <div style="background: #222; padding: 20px; border-radius: 10px; display: inline-block;">
@@ -263,7 +291,7 @@
                     </p>
                 </section>
 
-                <!-- SLIDE 6: The Problem & Solution -->
+                <!-- SLIDE 7: The Problem & Solution -->
                 <section>
                     <h3>The Connectivity Gap</h3>
                     <p>
@@ -281,7 +309,7 @@
                     </div>
                 </section>
 
-                <!-- SLIDE 7: Architecture Diagram -->
+                <!-- SLIDE 8: Architecture Diagram -->
                 <section>
                     <h3>System Architecture</h3>
                     <div class="diagram-box">
@@ -301,14 +329,14 @@
                     </p>
                 </section>
 
-                <!-- SLIDE 8: Live Demo -->
+                <!-- SLIDE 9: Live Demo -->
                 <section data-background-gradient="radial-gradient(#2c3e50, #000000)">
                     <h2 style="color: #00E0FF; border: 2px solid #00E0FF; display:inline-block; padding: 20px;">LIVE DEMO</h2>
                     <p>Connecting to Gateway terminal...</p>
                     <small>Checking for broadcasts on Channel 11</small>
                 </section>
 
-                <!-- SLIDE 9: Future & Resources -->
+                <!-- SLIDE 10: Future & Resources -->
                 <section>
                     <h3>Resources & Future</h3>
                     <ul>
@@ -321,7 +349,7 @@
                     </div>
                 </section>
 
-                <!-- SLIDE 10: Q&A -->
+                <!-- SLIDE 11: Q&A -->
                 <section>
                     <h1>Q & A</h1>
                     <p class="accent">Thank you!</p>
